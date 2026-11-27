@@ -47,6 +47,36 @@ document.querySelectorAll('[data-year]').forEach((element) => {
   element.textContent = new Date().getFullYear();
 });
 
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const founderCollage = document.querySelector('[data-founder-collage]');
+
+if (founderCollage && !reducedMotion) {
+  const collagePhotos = [...founderCollage.querySelectorAll('.founder-collage-photo')];
+
+  founderCollage.addEventListener('pointermove', (event) => {
+    const rect = founderCollage.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width - 0.5;
+    const y = (event.clientY - rect.top) / rect.height - 0.5;
+
+    collagePhotos.forEach((photo) => {
+      const depth = Number(photo.dataset.depth || 0.5);
+      photo.style.setProperty('--collage-x', `${x * 15 * depth}px`);
+      photo.style.setProperty('--collage-y', `${y * 12 * depth}px`);
+      photo.style.setProperty('--collage-rx', `${-y * 1.2 * depth}deg`);
+      photo.style.setProperty('--collage-ry', `${x * 1.4 * depth}deg`);
+    });
+  });
+
+  founderCollage.addEventListener('pointerleave', () => {
+    collagePhotos.forEach((photo) => {
+      photo.style.setProperty('--collage-x', '0px');
+      photo.style.setProperty('--collage-y', '0px');
+      photo.style.setProperty('--collage-rx', '0deg');
+      photo.style.setProperty('--collage-ry', '0deg');
+    });
+  });
+}
+
 const inquiryForm = document.querySelector('[data-inquiry-form]');
 if (inquiryForm) {
   const selectedService = new URLSearchParams(window.location.search).get('service');
